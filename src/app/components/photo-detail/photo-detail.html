@@ -1,0 +1,21 @@
+<div class="container py-3" *ngIf="!isLoading && photo; else loadingTpl">
+  <button class="btn btn-link p-0 mb-3" (click)="back()">← Back</button>
+  <div class="card shadow-sm">
+    <img class="card-img-top" [src]="photo.url" [alt]="photo.title" (error)="onImgError($event)"/>
+    <div class="card-body">
+      <h5 class="card-title">{{photo.title}}</h5>
+      <p class="card-text mb-1"><strong>Photo ID:</strong> {{photo.id}}</p>
+      <p class="card-text"><strong>Album ID:</strong> {{photo.albumId}}</p>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="text-center py-5">
+    <div *ngIf="isLoading" class="spinner-border" role="status"></div>
+    <div class="mt-2">{{ errorMessage || 'Loading…' }}</div>
+  </div>
+  
+</ng-template>
+
+

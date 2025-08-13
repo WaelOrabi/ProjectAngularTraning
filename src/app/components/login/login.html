@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+  <div class="card shadow-sm" style="max-width: 420px; width: 100%;">
+    <div class="card-body p-4">
+      <h5 class="card-title mb-3 text-center">Login</h5>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': email?.invalid && (email?.touched || isSubmitted) }"
+            placeholder="name@example.com"
+            formControlName="email"
+          />
+          <div class="invalid-feedback" *ngIf="email?.errors?.['required']">
+            Email is required.
+          </div>
+          <div class="invalid-feedback" *ngIf="email?.errors?.['email']">
+            Please enter a valid email address.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <input
+              id="password"
+              [type]="isPasswordVisible ? 'text' : 'password'"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': password?.invalid && (password?.touched || isSubmitted) }"
+              placeholder="••••••••"
+              formControlName="password"
+            />
+            <button class="btn btn-outline-secondary" type="button" (click)="togglePasswordVisibility()" aria-label="Toggle password visibility">
+              <i class="bi" [ngClass]="isPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
+          </div>
+          <div class="form-text">Must be 8+ chars, include uppercase, lowercase, and a number.</div>
+          <div class="invalid-feedback" *ngIf="password?.errors?.['required']">
+            Password is required.
+          </div>
+          <div class="invalid-feedback" *ngIf="password?.errors?.['minlength']">
+            Password must be at least 8 characters.
+          </div>
+          <div class="invalid-feedback" *ngIf="password?.errors?.['weakPassword']">
+            Include uppercase, lowercase, and a number.
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100" type="submit">
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
+  
+</div>
+
+
