@@ -1,0 +1,11 @@
+<div class="container py-4">
+  <h4>Counter (Signals)</h4>
+  <div class="d-flex align-items-center gap-2 my-3">
+    <button class="btn btn-outline-secondary" (click)="dec()">-</button>
+    <span class="fs-4 mx-2">{{ count() }}</span>
+    <button class="btn btn-primary" (click)="inc()">+</button>
+    <button class="btn btn-link" (click)="reset()">Reset</button>
+  </div>
+
+  <p class="text-muted">Double: <strong>{{ double() }}</strong></p>
+</div>

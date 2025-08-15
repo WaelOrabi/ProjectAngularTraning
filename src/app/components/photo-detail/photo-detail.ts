@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { PhotoCacheService, PhotoItem } from '../../services/photo-cache.service';
+ import { Component, OnInit, inject } from '@angular/core';
+ import { ActivatedRoute, Router } from '@angular/router';
+ import { HttpClient } from '@angular/common/http';
+ import { PhotoCacheService, PhotoItem } from '../../services/photo-cache.service';
+ import { CommonModule } from '@angular/common';
 
 @Component({
   selector:'app-photo-detail',
   templateUrl:'./photo-detail.html',
   styleUrl:'./photo-detail.css',
-standalone:false
+  standalone:true,
+  imports: [CommonModule]
 })
 
 export class PhotoDetail implements OnInit {
@@ -15,12 +17,10 @@ export class PhotoDetail implements OnInit {
   isLoading = false;
   errorMessage = '';
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private photoCache: PhotoCacheService
-  ) {}
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private http = inject(HttpClient);
+  private photoCache = inject(PhotoCacheService);
 
   ngOnInit(): void {
     const nav = this.router.getCurrentNavigation();
@@ -46,8 +46,8 @@ export class PhotoDetail implements OnInit {
 
   fetchPhoto(id: number): void {
     this.isLoading = true;
-    this.http.get<PhotoItem>(`https://jsonplaceholder.typicode.com/photos/${id}`).subscribe({
-      next: (data) => {
+    this.http.get<PhotoItem>(`/api/photos/${id}`).subscribe({
+      next: (data: PhotoItem) => {
         this.photo = data;
         this.isLoading = false;
       },

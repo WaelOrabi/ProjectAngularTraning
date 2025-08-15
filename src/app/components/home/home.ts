@@ -1,14 +1,17 @@
-import { Component, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+ import { Component, OnInit, AfterViewInit, ChangeDetectorRef, inject } from '@angular/core';
+ import { HttpClient } from '@angular/common/http';
 import { finalize, debounceTime, distinctUntilChanged, startWith } from 'rxjs';
-import { FormControl } from '@angular/forms';
-  import { PhotoCacheService, PhotoItem } from '../../services/photo-cache.service';
+ import { FormControl, ReactiveFormsModule } from '@angular/forms';
+ import { PhotoCacheService, PhotoItem } from '../../services/photo-cache.service';
+ import { CommonModule } from '@angular/common';
+ import { RouterLink } from '@angular/router';
 
 @Component({
   selector:'app-home',
   templateUrl:'./home.html',
   styleUrl:'./home.css',
-  standalone:false
+  standalone:true,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink]
 })
 export  class Home implements OnInit,AfterViewInit{
   photos:PhotoItem[]=[];
@@ -19,25 +22,31 @@ export  class Home implements OnInit,AfterViewInit{
   currentPage=1;
   pageSize=20;
   totalPages=1;
-  searchControl=new FormControl('');
-  constructor(private http:HttpClient,private photoCache:PhotoCacheService,private cdr:ChangeDetectorRef){}
+  searchControl = new FormControl<string>('');
+  private http = inject(HttpClient);
+  private photoCache = inject(PhotoCacheService);
+  private cdr = inject(ChangeDetectorRef);
+
   ngOnInit(): void {
-    this.searchControl.valueChanges.pipe(startWith(''),debounceTime(200),distinctUntilChanged())
-    .subscribe(term=>{
-      const query=(term||'').toString().trim().toLowerCase();
-      this.filteredPhotos=!query?[...this.photos]:this.photos.filter(p=>p.title.toLowerCase().includes(query))
-   this.updatePaginationAndPage(1);
-    });
+    this.searchControl.valueChanges.pipe(startWith(''), debounceTime(200), distinctUntilChanged())
+      .subscribe((term: string | null) => {
+        const query = (term || '').toString().trim().toLowerCase();
+        this.filteredPhotos = !query ? [...this.photos] : this.photos.filter((p: PhotoItem) => p.title.toLowerCase().includes(query))
+        this.updatePaginationAndPage(1);
+      });
   }
+
   ngAfterViewInit(): void {
-    Promise.resolve().then(()=>this.fetchPhotos());
+    Promise.resolve().then(() => this.fetchPhotos());
   }
-  fetchPhotos():void{
+
+  fetchPhotos(): void {
+    this.isLoading = true;
     this.isLoading=true;
-    this.http.get<PhotoItem[]>('https://jsonplaceholder.typicode.com/photos')
+    this.http.get<PhotoItem[]>('/api/photos')
     .pipe(finalize(()=>this.isLoading=false))
     .subscribe({
-      next:(data)=>{
+      next:(data: PhotoItem[])=>{
         this.photos = data.map(p => ({
           ...p,
           thumbnailUrl: `https://picsum.photos/seed/${p.id}/150/150`,
